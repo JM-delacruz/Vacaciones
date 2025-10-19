@@ -1,0 +1,221 @@
+import { useEffect, useState } from 'react';
+import { useStore } from '../stores/useStore';
+
+export default function Dashboard() {
+  const currentUser = useStore(state => state.currentUser);
+  const logout = useStore(state => state.logout);
+  const refreshUsers = useStore(state => state.refreshUsers);
+  const users = useStore(state => state.users);
+  const properties = useStore(state => state.properties);
+  const refreshProperties = useStore(state => state.refreshProperties);
+  const vacationRequests = useStore(state => state.vacationRequests);
+  const sickLeaves = useStore(state => state.sickLeaves);
+  const refreshVacationRequests = useStore(state => state.refreshVacationRequests);
+  const refreshSickLeaves = useStore(state => state.refreshSickLeaves);
+
+  const isManagerOrAdmin = ['manager', 'admin', 'superadmin'].includes(currentUser?.role);
+
+  useEffect(() => {
+    refreshUsers();
+    refreshProperties();
+    refreshVacationRequests();
+    refreshSickLeaves();
+  }, []);
+
+  const updatedUser =
+    users.find(u => (u.id || u._id) === (currentUser?.id || currentUser?._id)) || currentUser;
+
+  const availableDays = updatedUser.vacationDaysTotal - updatedUser.vacationDaysUsed;
+  const usedDays = updatedUser.vacationDaysUsed;
+  const usagePercentage = Math.round((usedDays / updatedUser.vacationDaysTotal) * 100);
+
+  const approvedVacations = vacationRequests.filter(
+    req => req.userId === (currentUser.id || currentUser._id) && req.status === 'approved'
+  );
+  const vacationDaysUsed = approvedVacations.reduce((sum, req) => sum + req.totalDays, 0);
+
+  const userSickLeaves = sickLeaves.filter(
+    leave => leave.userId === (currentUser.id || currentUser._id)
+  );
+  const sickLeaveDaysDeducted = userSickLeaves.reduce(
+    (sum, leave) => sum + (leave.totalDaysDeducted || 0),
+    0
+  );
+
+  const userProperty = properties.find(p => (p.id || p._id) === updatedUser.propertyId);
+
+  const handleLogout = () => {
+    logout();
+    window.location.reload();
+  };
+
+  return (
+    <div
+      style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+        padding: '20px',
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '20px',
+        }}
+      >
+        <div>
+          <h1
+            style={{
+              fontSize: '28px',
+              fontWeight: 700,
+              color: 'white',
+              margin: '0 0 4px 0',
+            }}
+          >
+            Dashboard
+          </h1>
+          <p style={{ fontSize: '14px', color: 'rgba(255,255,255,0.9)', margin: 0 }}>
+            {updatedUser.name}
+            {userProperty && ` • ${userProperty.name}`}
+          </p>
+        </div>
+        <button
+          onClick={handleLogout}
+          style={{
+            padding: '8px 16px',
+            backgroundColor: '#EF4444',
+            color: 'white',
+            border: 'none',
+            borderRadius: '10px',
+            fontSize: '14px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          Salir
+        </button>
+      </div>
+
+      {/* DÍAS DISPONIBLES Y USADOS */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(2, 1fr)',
+          gap: '12px',
+          marginBottom: '20px',
+        }}
+      >
+        <div
+          style={{
+            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+            borderRadius: '20px',
+            padding: '20px',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+          }}
+        >
+          <p
+            style={{
+              margin: '0 0 8px 0',
+              fontSize: '13px',
+              color: 'rgba(255,255,255,0.8)',
+              fontWeight: 600,
+            }}
+          >
+            Disponibles
+          </p>
+          <p style={{ margin: 0, fontSize: '36px', fontWeight: 700, color: 'white' }}>
+            {availableDays}
+          </p>
+        </div>
+
+        <div
+          style={{
+            background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+            borderRadius: '20px',
+            padding: '20px',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.2)',
+          }}
+        >
+          <p
+            style={{
+              margin: '0 0 8px 0',
+              fontSize: '13px',
+              color: 'rgba(255,255,255,0.8)',
+              fontWeight: 600,
+            }}
+          >
+            Usados
+          </p>
+          <p style={{ margin: 0, fontSize: '36px', fontWeight: 700, color: 'white' }}>
+            {usedDays}
+          </p>
+        </div>
+      </div>
+
+      {/* PANEL DE ADMIN */}
+      {isManagerOrAdmin && (
+        <div
+          style={{
+            backgroundColor: 'rgba(255,255,255,0.95)',
+            borderRadius: '20px',
+            padding: '20px',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+          }}
+        >
+          <h2 style={{ fontSize: '18px', fontWeight: 700, margin: '0 0 16px 0', color: '#1F2937' }}>
+            Admin
+          </h2>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
+            <button
+              onClick={() => window.location.hash = 'admin'}
+              style={{
+                backgroundColor: '#667eea',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '16px',
+                cursor: 'pointer',
+                color: 'white',
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
+              👥 Panel
+            </button>
+            <button
+              onClick={() => window.location.hash = 'usuarios'}
+              style={{
+                backgroundColor: '#3B82F6',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '16px',
+                cursor: 'pointer',
+                color: 'white',
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
+              👤 Usuarios
+            </button>
+            <button
+              onClick={() => window.location.hash = 'departamentos'}
+              style={{
+                backgroundColor: '#10B981',
+                border: 'none',
+                borderRadius: '12px',
+                padding: '16px',
+                cursor: 'pointer',
+                color: 'white',
+                fontSize: '14px',
+                fontWeight: 600,
+              }}
+            >
+              🏢 Deptos
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

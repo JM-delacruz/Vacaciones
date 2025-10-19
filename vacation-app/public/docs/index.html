@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación - Sistema de Vacaciones</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(to bottom right, #EFF6FF, #F3E8FF);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 {
+            background: linear-gradient(to right, #3B82F6, #8B5CF6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #1F2937;
+            margin: 30px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #E5E7EB;
+        }
+        .links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .link-card {
+            background: linear-gradient(to bottom right, #3B82F6, #8B5CF6);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            display: block;
+            transition: transform 0.2s;
+        }
+        .link-card:hover {
+            transform: translateY(-4px);
+        }
+        .link-card h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        .link-card p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .credentials {
+            background: #FEF3C7;
+            border: 2px solid #F59E0B;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .credential-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        code {
+            background: #F3F4F6;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Documentación del Sistema</h1>
+        <p style="font-size: 18px; color: #6B7280; margin-bottom: 30px;">
+            Sistema de Gestión de Vacaciones - Convenio de Hostelería
+        </p>
+
+        <div class="links">
+            <a href="/" class="link-card">
+                <h3>🏠 Ir a la App</h3>
+                <p>Acceder al sistema de gestión</p>
+            </a>
+            
+            <a href="https://github.com/tuusuario/vacation-app" class="link-card">
+                <h3>📖 Manual Completo</h3>
+                <p>Guía detallada de uso</p>
+            </a>
+        </div>
+
+        <h2>👥 Usuarios de Prueba</h2>
+        
+        <div class="credentials">
+            <div class="credential-item">
+                <h3 style="color: #3B82F6; margin-bottom: 8px;">🔐 Administrador</h3>
+                <p><strong>Email:</strong> <code>admin@empresa.com</code></p>
+                <p><strong>Password:</strong> <code>123456</code></p>
+            </div>
+
+            <div class="credential-item">
+                <h3 style="color: #8B5CF6; margin-bottom: 8px;">👔 Jefe de Departamento</h3>
+                <p><strong>Email:</strong> <code>jefe1@empresa.com</code></p>
+                <p><strong>Password:</strong> <code>123456</code></p>
+            </div>
+
+            <div class="credential-item">
+                <h3 style="color: #10B981; margin-bottom: 8px;">👤 Empleado</h3>
+                <p><strong>Email:</strong> <code>mbello@empresa.com</code></p>
+                <p><strong>Password:</strong> <code>123456</code></p>
+            </div>
+        </div>
+
+        <p style="background: #FEE2E2; padding: 15px; border-radius: 8px; border-left: 4px solid #EF4444; margin-top: 20px;">
+            ⚠️ <strong>Importante:</strong> Todos los usuarios deben cambiar su contraseña al primer login por seguridad.
+        </p>
+
+        <h2>✨ Características Principales</h2>
+        <ul style="margin-left: 20px; color: #4B5563;">
+            <li>✅ Solicitar y gestionar vacaciones</li>
+            <li>✅ Registro de bajas médicas</li>
+            <li>✅ Cálculo automático de festivos</li>
+            <li>✅ Panel de administración completo</li>
+            <li>✅ Notificaciones en tiempo real</li>
+            <li>✅ Estadísticas y reportes</li>
+            <li>✅ PWA instalable como app</li>
+        </ul>
+
+        <h2>🆘 Soporte</h2>
+        <p style="color: #6B7280;">
+            Para soporte técnico, contacta a: <strong>admin@empresa.com</strong>
+        </p>
+    </div>
+</body>
+</html>

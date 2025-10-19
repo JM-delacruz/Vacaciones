@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reset Sistema</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(to bottom right, #EF4444, #DC2626);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        h1 {
+            font-size: 32px;
+            color: #111827;
+            margin-bottom: 10px;
+        }
+        p {
+            color: #6B7280;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .warning {
+            background: #FEF3C7;
+            border: 2px solid #F59E0B;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            color: #92400E;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(to right, #EF4444, #DC2626);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.02);
+        }
+        .success {
+            display: none;
+            background: #D1FAE5;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        .success h2 {
+            color: #059669;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Resetear Sistema</h1>
+        <p>Esto borrará todos los datos locales y cargará los usuarios de prueba actualizados.</p>
+        
+        <div class="warning">
+            ⚠️ <strong>Atención:</strong> Se perderán todos los datos guardados en este dispositivo.
+        </div>
+
+        <button onclick="resetSystem()">Resetear y Cargar Usuarios Nuevos</button>
+        
+        <div id="success" class="success">
+            <h2>✅ ¡Sistema Reseteado!</h2>
+            <p>Redirigiendo al login...</p>
+        </div>
+    </div>
+
+    <script>
+        function resetSystem() {
+            // Limpiar todo localStorage
+            localStorage.clear();
+            
+            // Mostrar mensaje de éxito
+            document.getElementById('success').style.display = 'block';
+            
+            // Redirigir después de 2 segundos
+            setTimeout(() => {
+                window.location.href = '/';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>

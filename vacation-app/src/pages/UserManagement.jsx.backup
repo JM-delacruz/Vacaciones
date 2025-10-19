@@ -1,0 +1,366 @@
+import { useEffect, useState } from 'react';
+import { useStore } from '../stores/useStore';
+
+export default function UserManagement() {
+  const users = useStore(state => state.users);
+  const departments = useStore(state => state.departments);
+  const refreshUsers = useStore(state => state.refreshUsers);
+  const refreshDepartments = useStore(state => state.refreshDepartments);
+  const addUser = useStore(state => state.addUser);
+  const updateUser = useStore(state => state.updateUser);
+  const deleteUser = useStore(state => state.deleteUser);
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    role: 'employee',
+    municipality: '',
+    departmentId: '',
+    vacationDaysTotal: 48
+  });
+
+  useEffect(() => {
+    refreshUsers();
+    refreshDepartments();
+  }, []);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editingUser) {
+        await updateUser(editingUser.id, formData);
+      } else {
+        await addUser(formData);
+      }
+      await refreshUsers();
+      setShowModal(false);
+      setEditingUser(null);
+      setFormData({
+        name: '',
+        email: '',
+        role: 'employee',
+        municipality: '',
+        departmentId: '',
+        vacationDaysTotal: 48
+      });
+    } catch (error) {
+      alert('Error: ' + error.message);
+    }
+  };
+
+  const handleEdit = (user) => {
+    setEditingUser(user);
+    setFormData({
+      name: user.name,
+      email: user.email,
+      role: user.role,
+      municipality: user.municipality,
+      departmentId: user.departmentId || '',
+      vacationDaysTotal: user.vacationDaysTotal
+    });
+    setShowModal(true);
+  };
+
+  const handleDelete = async (userId) => {
+    if (confirm('¿Eliminar este usuario?')) {
+      try {
+        await deleteUser(userId);
+        await refreshUsers();
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #14B8A6 0%, #0D9488 100%)', padding: '12px' }}>
+      <button 
+        onClick={() => { window.location.hash = ''; window.location.reload(); }} 
+        style={{ padding: '8px 16px', backgroundColor: 'white', border: 'none', borderRadius: '8px', marginBottom: '12px', cursor: 'pointer', fontWeight: 600, fontSize: '13px' }}
+      >
+        ← Volver
+      </button>
+
+      <div style={{ backgroundColor: 'white', borderRadius: '20px', padding: '20px', boxShadow: '0 4px 16px rgba(0,0,0,0.15)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h1 style={{ fontSize: '22px', margin: 0, color: '#1F2937' }}>👤 Usuarios</h1>
+          <button
+            onClick={() => {
+              setEditingUser(null);
+              setFormData({
+                name: '',
+                email: '',
+                role: 'employee',
+                municipality: '',
+                departmentId: '',
+                vacationDaysTotal: 48
+              });
+              setShowModal(true);
+            }}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#14B8A6',
+              color: 'white',
+              border: 'none',
+              borderRadius: '8px',
+              fontSize: '13px',
+              fontWeight: 600,
+              cursor: 'pointer'
+            }}
+          >
+            ➕ Nuevo
+          </button>
+        </div>
+
+        {/* LISTA */}
+        <div style={{ display: 'grid', gap: '12px' }}>
+          {users.map(user => {
+            const dept = departments.find(d => d.id === user.departmentId);
+            return (
+              <div 
+                key={user.id}
+                style={{
+                  backgroundColor: '#F9FAFB',
+                  border: '2px solid #E5E7EB',
+                  borderRadius: '12px',
+                  padding: '14px'
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '10px' }}>
+                  <div style={{ flex: 1 }}>
+                    <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: 700 }}>
+                      {user.name}
+                    </h3>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#6B7280' }}>
+                      📧 {user.email}
+                    </p>
+                    <p style={{ margin: '0 0 4px 0', fontSize: '12px', color: '#6B7280' }}>
+                      📍 {user.municipality}
+                    </p>
+                    {dept && (
+                      <p style={{ margin: '0', fontSize: '12px', color: '#6B7280' }}>
+                        🏢 {dept.name}
+                      </p>
+                    )}
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '6px' }}>
+                    <button
+                      onClick={() => handleEdit(user)}
+                      style={{
+                        padding: '6px 12px',
+                        backgroundColor: '#3B82F6',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        fontWeight: 600
+                      }}
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={() => handleDelete(user.id)}
+                      style={{
+                        padding: '6px 12px',
+                        backgroundColor: '#EF4444',
+                        color: 'white',
+                        border: 'none',
+                        borderRadius: '8px',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        fontWeight: 600
+                      }}
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <span style={{
+                    padding: '4px 10px',
+                    backgroundColor: user.role === 'superadmin' ? '#DC2626' :
+                                   user.role === 'admin' ? '#F59E0B' :
+                                   user.role === 'manager' ? '#3B82F6' : '#10B981',
+                    color: 'white',
+                    borderRadius: '12px',
+                    fontSize: '11px',
+                    fontWeight: 600
+                  }}>
+                    {user.role === 'superadmin' ? '👑 Super' :
+                     user.role === 'admin' ? '⚙️ Admin' :
+                     user.role === 'manager' ? '👔 Manager' : '👤 Empleado'}
+                  </span>
+                  <span style={{
+                    padding: '4px 10px',
+                    backgroundColor: '#EFF6FF',
+                    color: '#1E40AF',
+                    borderRadius: '12px',
+                    fontSize: '11px',
+                    fontWeight: 600
+                  }}>
+                    {user.vacationDaysTotal - user.vacationDaysUsed} días
+                  </span>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* MODAL */}
+      {showModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.5)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '20px',
+            padding: '24px',
+            maxWidth: '400px',
+            width: '100%',
+            maxHeight: '90vh',
+            overflowY: 'auto'
+          }}>
+            <h2 style={{ margin: '0 0 16px 0', fontSize: '20px' }}>
+              {editingUser ? '✏️ Editar' : '➕ Nuevo'}
+            </h2>
+
+            <form onSubmit={handleSubmit}>
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 600, fontSize: '13px' }}>Nombre</label>
+                <input
+                  type="text"
+                  value={formData.name}
+                  onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  required
+                  style={{ width: '100%', padding: '8px', border: '2px solid #E5E7EB', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 600, fontSize: '13px' }}>Email</label>
+                <input
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => setFormData({...formData, email: e.target.value})}
+                  required
+                  style={{ width: '100%', padding: '8px', border: '2px solid #E5E7EB', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 600, fontSize: '13px' }}>Rol</label>
+                <select
+                  value={formData.role}
+                  onChange={(e) => setFormData({...formData, role: e.target.value})}
+                  style={{ width: '100%', padding: '8px', border: '2px solid #E5E7EB', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box' }}
+                >
+                  <option value="employee">Empleado</option>
+                  <option value="manager">Manager</option>
+                  <option value="admin">Admin</option>
+                  <option value="superadmin">Super Admin</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 600, fontSize: '13px' }}>Municipio</label>
+                <select
+                  value={formData.municipality}
+                  onChange={(e) => setFormData({...formData, municipality: e.target.value})}
+                  required
+                  style={{ width: '100%', padding: '8px', border: '2px solid #E5E7EB', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box' }}
+                >
+                  <option value="">Selecciona...</option>
+                  <option value="Yaiza">Yaiza</option>
+                  <option value="Teguise">Teguise</option>
+                  <option value="Arrecife">Arrecife</option>
+                  <option value="San Bartolomé">San Bartolomé</option>
+                  <option value="Tías">Tías</option>
+                  <option value="Tinajo">Tinajo</option>
+                  <option value="Haría">Haría</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '12px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 600, fontSize: '13px' }}>Departamento</label>
+                <select
+                  value={formData.departmentId}
+                  onChange={(e) => setFormData({...formData, departmentId: e.target.value})}
+                  style={{ width: '100%', padding: '8px', border: '2px solid #E5E7EB', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box' }}
+                >
+                  <option value="">Sin departamento</option>
+                  {departments.map(dept => (
+                    <option key={dept.id} value={dept.id}>{dept.name}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: 600, fontSize: '13px' }}>Días totales</label>
+                <input
+                  type="number"
+                  value={formData.vacationDaysTotal}
+                  onChange={(e) => setFormData({...formData, vacationDaysTotal: parseInt(e.target.value)})}
+                  min="0"
+                  required
+                  style={{ width: '100%', padding: '8px', border: '2px solid #E5E7EB', borderRadius: '8px', fontSize: '14px', boxSizing: 'border-box' }}
+                />
+              </div>
+
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="submit"
+                  style={{
+                    flex: 1,
+                    padding: '10px',
+                    backgroundColor: '#14B8A6',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  {editingUser ? 'Guardar' : 'Crear'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  style={{
+                    flex: 1,
+                    padding: '10px',
+                    backgroundColor: '#6B7280',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '10px',
+                    fontSize: '14px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
